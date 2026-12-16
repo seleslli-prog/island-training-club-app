@@ -41,6 +41,20 @@
 
 html { color-scheme: dark; scroll-behavior: smooth; }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 body {
   margin: 0;
   background-color: var(--bg);
@@ -83,19 +97,28 @@ input, select, textarea { font: inherit; }
   align-items: center;
   gap: 12px;
   min-height: 60px;
-  padding: 10px 18px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px;
   border-bottom: 1px solid var(--line-soft);
   background: rgba(3, 5, 4, .88);
   backdrop-filter: blur(14px);
 }
 
-.top-logo { display: flex; align-items: center; }
+.top-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
 .top-logo img { width: 52px; height: 32px; object-fit: contain; }
 
 .top-wordmark {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
   line-height: 1.15;
   text-transform: uppercase;
   color: var(--ink);
@@ -108,9 +131,12 @@ input, select, textarea { font: inherit; }
 }
 
 .top-wordmark span {
+  overflow: hidden;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: .16em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .top-icon-button {
@@ -157,8 +183,9 @@ input, select, textarea { font: inherit; }
   margin-left: auto;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--accent);
   color: var(--accent-ink);
@@ -203,7 +230,7 @@ input, select, textarea { font: inherit; }
 .avatar__image[hidden] { display: none; }
 
 .view {
-  padding: 22px 18px calc(var(--nav-h) + 34px);
+  padding: 22px 18px calc(var(--nav-h) + 34px + env(safe-area-inset-bottom, 0px));
   outline: none;
 }
 
@@ -303,7 +330,13 @@ h1.kicker {
   letter-spacing: -.02em;
 }
 
-.section-head a { font-size: 12px; color: var(--muted); }
+.section-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 12px;
+  color: var(--muted);
+}
 
 /* Collapsible Admin sub-sections — headers reveal their content on click */
 
@@ -508,7 +541,7 @@ input[type="time"].time-blank:focus::-webkit-datetime-edit-ampm-field {
   cursor: pointer;
 }
 
-.btn:active { transform: translateY(1px); }
+.btn:active { filter: brightness(.92); }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 
 .btn.ghost {
@@ -525,7 +558,7 @@ input[type="time"].time-blank:focus::-webkit-datetime-edit-ampm-field {
   border: 1px solid var(--danger);
 }
 
-.btn.sm { min-height: 40px; padding: 9px 14px; font-size: 11px; width: auto; }
+.btn.sm { min-height: 44px; padding: 9px 14px; font-size: 11px; width: auto; }
 
 .btn-row { display: grid; gap: 10px; margin-top: 16px; }
 .btn-row.two { grid-template-columns: 1fr 1fr; }
@@ -814,7 +847,7 @@ a.profile-row:hover .pr-text strong { color: var(--accent); }
 
 .session-row {
   display: grid;
-  grid-template-columns: 52px 1fr auto;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
   padding: 15px 2px;
@@ -823,6 +856,10 @@ a.profile-row:hover .pr-text strong { color: var(--accent); }
   color: inherit;
 }
 
+.session-row > div { min-width: 0; }
+
+.hyrox-cycle-content { min-width: 0; }
+.hyrox-cycle-venues span { display: block; }
 
 .session-row time {
   font-size: 11px;
@@ -845,6 +882,7 @@ a.profile-row:hover .pr-text strong { color: var(--accent); }
   font-size: 14px;
   font-weight: 900;
   letter-spacing: -.015em;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
 }
 
@@ -859,7 +897,14 @@ a.profile-row:hover .pr-text strong { color: var(--accent); }
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
+  max-width: 46%;
   text-align: right;
+}
+
+.session-row .badge {
+  line-height: 1.25;
+  text-align: right;
+  white-space: normal;
 }
 
 .session-row .spots {
@@ -958,10 +1003,11 @@ a.profile-row:hover .pr-text strong { color: var(--accent); }
 
 .filter-row {
   display: flex;
-  gap: 7px;
+  gap: 8px;
   overflow-x: auto;
   margin-top: 16px;
   padding-bottom: 4px;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
@@ -969,11 +1015,15 @@ a.profile-row:hover .pr-text strong { color: var(--accent); }
 
 .chip {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  padding: 8px 13px;
+  min-height: 44px;
+  padding: 8px 14px;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .05em;
@@ -1004,7 +1054,8 @@ a.profile-row:hover .pr-text strong { color: var(--accent); }
   letter-spacing: .06em;
   text-transform: uppercase;
   cursor: pointer;
-  padding: 6px 0;
+  min-height: 44px;
+  padding: 12px 2px;
 }
 
 .week-nav button:hover { color: var(--accent); }
@@ -1013,6 +1064,7 @@ a.profile-row:hover .pr-text strong { color: var(--accent); }
 
 .detail-photo {
   width: calc(100% + 36px);
+  max-width: none;
   height: 240px;
   object-fit: cover;
   margin: 18px -18px 0;
@@ -1058,6 +1110,7 @@ img.detail-photo[src*="itc-fitness-x-faith-2"] {
   display: block;
   margin-top: 4px;
   font-size: 12.5px;
+  overflow-wrap: anywhere;
 }
 
 .free-banner {
@@ -1131,11 +1184,13 @@ img.detail-photo[src*="itc-fitness-x-faith-2"] {
 .field select,
 .field textarea {
   width: 100%;
+  min-height: 48px;
   padding: 13px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
+  font-size: 16px;
 }
 
 .field input:focus,
@@ -1148,6 +1203,10 @@ img.detail-photo[src*="itc-fitness-x-faith-2"] {
 .field .hint { margin-top: 5px; font-size: 11px; color: var(--faint); }
 
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+@media (max-width: 420px) {
+  .field-row { grid-template-columns: 1fr; }
+}
 
 .check {
   display: flex;
@@ -1820,7 +1879,15 @@ img.detail-photo[src*="itc-fitness-x-faith-2"] {
   margin: 26px 2px 10px;
 }
 .community-section-head h2 { margin: 0; font-size: 15px; }
-.community-section-head a { color: var(--accent); font-size: 10px; font-weight: 800; text-decoration: none; }
+.community-section-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  text-decoration: none;
+}
 .community-announcement-preview {
   display: block;
   padding: 16px;
@@ -1861,7 +1928,10 @@ img.detail-photo[src*="itc-fitness-x-faith-2"] {
 .community-action-icon svg { width: 20px; height: 20px; }
 .community-explore { display: flex; flex-wrap: wrap; gap: 8px; }
 .community-explore a {
-  padding: 9px 13px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink);
@@ -2515,4 +2585,25 @@ img.detail-photo[src*="itc-fitness-x-faith-2"] {
 .venue-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 560px) {
   .free-event-venue-card .field-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 380px) {
+  .display { font-size: 34px; }
+  .bottom-nav a { letter-spacing: .03em; font-size: 8px; }
+  .meta-grid { grid-template-columns: 1fr; }
+  .meta-grid > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 12px 0;
+  }
+  .meta-grid > div:last-child { border-bottom: 0; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .display { font-size: 30px; }
+  .view { padding-top: 14px; }
+}
+
+@media (max-width: 340px) {
+  .week-strip { margin-inline: -18px; gap: 2px; }
 }
